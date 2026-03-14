@@ -61,42 +61,54 @@ func main() {
 	case "left":
 		spacesNeeded = 0
 	case "justify":
-		words := strings.Split(inputText, " ")
-		if len(words) <= 1 {
-			spacePerGap = 0
-			extraSpace = 0
-		} else {
-			var allWordsArt [][]string
-			totaWordsWidth := 0
-			for _, word := range words {
-				wordArt := AsciiArt(word, bannerType)
-				rows := strings.Split(wordArt, "\n")
-				if len(rows) >= 8 {
-					allWordsArt = append(allWordsArt, rows[:8])
-					totaWordsWidth += len(rows[0])
-				}
-			}
-			totalSpaces := termWidth - totaWordsWidth
-			numGaps := len(words) - 1
-			spacePerGap = totalSpaces / numGaps
-			extraSpace = totalSpaces % numGaps
-
-			for i := 0; i < 8; i++ {
-				currentExtra := extraSpace
-				for wordIdx, wordRows := range allWordsArt {
-					fmt.Print(wordRows[i])
-					if wordIdx < numGaps {
-						fmt.Print(strings.Repeat(" ", spacePerGap))
-						if currentExtra > 0 {
-							fmt.Print(" ")
-							currentExtra--
-						}
-					}
-				}
-				fmt.Println()
-			}
-			return
+	rawWords := strings.Split(inputText, " ")
+	words := []string{}
+	for _, w := range rawWords {
+		if w != "" {
+			words = append(words, w)
 		}
+	}
+
+	if len(words) == 0 {
+		return
+	}
+
+	if len(words) == 1 {
+		art := AsciiArt(words[0], bannerType)
+		fmt.Print(art)
+		return
+	}
+
+	totalWordWidth := 0
+	for _, word := range words {
+		art := AsciiArt(word, bannerType)
+		rows := strings.Split(art, "\n")
+		totalWordWidth += len(rows[0])
+	}
+
+	gaps := len(words) - 1
+	totalSpaces := termWidth - totalWordWidth
+
+	spacePerGap = totalSpaces / gaps
+	extraSpace = totalSpaces % gaps
+
+	for row := 0; row < 8; row++ {
+		currentExtra := extraSpace
+		for i, word := range words {
+			art := AsciiArt(word, bannerType)
+			rows := strings.Split(art, "\n")
+			fmt.Print(rows[row])
+			if i < gaps {
+				fmt.Print(strings.Repeat(" ", spacePerGap))
+				if currentExtra > 0 {
+					fmt.Print(" ")
+					currentExtra--
+				}
+			}
+		}
+		fmt.Println()
+	}
+	return
 	}
 
 	pad := strings.Repeat(" ", spacesNeeded)
