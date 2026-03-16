@@ -53,6 +53,11 @@ func main() {
 	var spacePerGap int
 	var extraSpace int
 
+	if alignType != "right" && alignType != "center" && alignType != "justify" && alignType != "left" {
+		fmt.Println("Error: Option should be center, right, justify or left")
+		os.Exit(1)
+	}
+
 	switch alignType {
 	case "right":
 		spacesNeeded = termWidth - asciiSize
@@ -61,54 +66,54 @@ func main() {
 	case "left":
 		spacesNeeded = 0
 	case "justify":
-	rawWords := strings.Split(inputText, " ")
-	words := []string{}
-	for _, w := range rawWords {
-		if w != "" {
-			words = append(words, w)
-		}
-	}
-
-	if len(words) == 0 {
-		return
-	}
-
-	if len(words) == 1 {
-		art := AsciiArt(words[0], bannerType)
-		fmt.Print(art)
-		return
-	}
-
-	totalWordWidth := 0
-	for _, word := range words {
-		art := AsciiArt(word, bannerType)
-		rows := strings.Split(art, "\n")
-		totalWordWidth += len(rows[0])
-	}
-
-	gaps := len(words) - 1
-	totalSpaces := termWidth - totalWordWidth
-
-	spacePerGap = totalSpaces / gaps
-	extraSpace = totalSpaces % gaps
-
-	for row := 0; row < 8; row++ {
-		currentExtra := extraSpace
-		for i, word := range words {
-			art := AsciiArt(word, bannerType)
-			rows := strings.Split(art, "\n")
-			fmt.Print(rows[row])
-			if i < gaps {
-				fmt.Print(strings.Repeat(" ", spacePerGap))
-				if currentExtra > 0 {
-					fmt.Print(" ")
-					currentExtra--
-				}
+		rawWords := strings.Split(inputText, " ")
+		words := []string{}
+		for _, w := range rawWords {
+			if w != "" {
+				words = append(words, w)
 			}
 		}
-		fmt.Println()
-	}
-	return
+
+		if len(words) == 0 {
+			return
+		}
+
+		if len(words) == 1 {
+			art := AsciiArt(words[0], bannerType)
+			fmt.Print(art)
+			return
+		}
+
+		totalWordWidth := 0
+		for _, word := range words {
+			art := AsciiArt(word, bannerType)
+			rows := strings.Split(art, "\n")
+			totalWordWidth += len(rows[0])
+		}
+
+		gaps := len(words) - 1
+		totalSpaces := termWidth - totalWordWidth
+
+		spacePerGap = totalSpaces / gaps
+		extraSpace = totalSpaces % gaps
+
+		for row := 0; row < 8; row++ {
+			currentExtra := extraSpace
+			for i, word := range words {
+				art := AsciiArt(word, bannerType)
+				rows := strings.Split(art, "\n")
+				fmt.Print(rows[row])
+				if i < gaps {
+					fmt.Print(strings.Repeat(" ", spacePerGap))
+					if currentExtra > 0 {
+						fmt.Print(" ")
+						currentExtra--
+					}
+				}
+			}
+			fmt.Println()
+		}
+		return
 	}
 
 	pad := strings.Repeat(" ", spacesNeeded)
@@ -118,10 +123,13 @@ func main() {
 			fmt.Print(pad, line, "\n")
 		}
 	}
-
 }
 
 func AsciiArt(inputText, bannerType string) string {
+	if bannerType != "standard" && bannerType != "thinkertoy" && bannerType != "shadow" {
+		fmt.Println("Error: Banner must be standard, shadow or thinkertoy")
+		os.Exit(0)
+	}
 	bannerFile, err := os.ReadFile("banners/" + bannerType + ".txt")
 	if err != nil {
 		fmt.Println("Error: ", err)
